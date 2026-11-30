@@ -1,0 +1,13 @@
+# Data penuh tidak dimasukkan ke repo (200 MB, melebihi batas GitHub 100 MB per file).
+# Unduh dari Kaggle, lihat data/README.md.
+data/raw/
+
+# Salinan mentah dari HDFS (isinya sudah disalin ke results/*.csv)
+results/dashboard_hdfs/
+
+# File sistem dan Python
+.DS_Store
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+fig/

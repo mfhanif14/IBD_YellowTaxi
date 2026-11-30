@@ -1,0 +1,8 @@
+# Pipeline utama (scripts/): PySpark sudah ikut dalam instalasi Apache Spark,
+# tetapi Spark MLlib membutuhkan numpy di Python yang dipakai spark-submit.
+numpy
+
+# Notebook pembanding (notebooks/): sudah tersedia di Google Colab.
+pandas
+scikit-learn
+matplotlib
