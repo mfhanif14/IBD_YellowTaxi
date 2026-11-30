@@ -53,7 +53,7 @@ Lokasi data di HDFS:
 | Dataset | NYC Taxi Trip Duration |
 | Penyedia | Kaggle, diunggah oleh M Yasser H: https://www.kaggle.com/datasets/yasserh/nyc-taxi-trip-duration |
 | Sumber asli | NYC Taxi and Limousine Commission (TLC), melalui kompetisi Kaggle "NYC Taxi Trip Duration": https://www.kaggle.com/c/nyc-taxi-trip-duration/data |
-| Lisensi | [ISI sesuai kolom License di halaman Kaggle] |
+| Lisensi | CC0: Public Domain (sesuai halaman dataset di Kaggle) |
 | Ukuran | CSV, 200,59 MB, 1.458.644 baris, 11 kolom, periode 1 Januari – 30 Juni 2016 |
 | Target | `trip_duration` (detik) |
 
