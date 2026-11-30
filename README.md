@@ -144,7 +144,7 @@ Temuan utama:
 
 ## Tautan
 
-- Dashboard Tableau Public: https://public.tableau.com/app/profile/muhammad.farid.hanief.hidayat/viz/BD1_17954997506980/Dashboard1
+- Dashboard Tableau Public: https://public.tableau.com/app/profile/muhammad.farid.hanief.hidayat/viz/PrediksiDurasiTaksiNYC/Dashboard1
 - Notebook Colab: https://colab.research.google.com/drive/1xXBt6nmHO7CIMRssbQQ0GFbbh8_zBedL?usp=sharing
 - Video presentasi: [ISI tautan YouTube/Drive]
 
