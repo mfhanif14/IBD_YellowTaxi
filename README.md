@@ -108,10 +108,19 @@ spark-submit scripts/02_preprocess_nyc.py
 
 Hasil yang diharapkan: 11.579 baris dibuang, 1.447.065 baris tersisa, dan baris terakhir keluaran menampilkan `HASIL AKHIR: SEMUA COCOK`.
 
-**5. Pemodelan dan evaluasi dengan Spark MLlib** (±2 menit di MacBook Air M5).
+**5. Pemodelan dan evaluasi dengan Spark MLlib** (±4 menit di MacBook Air M5).
 
 ```bash
 spark-submit --driver-memory 6g scripts/03_model_nyc.py
+```
+
+Kalau muncul `No module named 'numpy'` atau `incompatible architecture (have 'arm64', need 'x86_64')`, Spark memakai Python yang tidak punya numpy atau berjalan dalam mode Intel. Di Mac Apple Silicon, buat pembungkus yang memaksa Python 3.9 bawaan berjalan dalam mode arm64, lalu tunjuk Spark ke sana:
+
+```bash
+mkdir -p ~/bin
+printf '#!/bin/bash\nexec /usr/bin/arch -arm64 /usr/bin/python3 "$@"\n' > ~/bin/python3-arm
+chmod +x ~/bin/python3-arm
+PYSPARK_PYTHON=$HOME/bin/python3-arm spark-submit --driver-memory 6g scripts/03_model_nyc.py
 ```
 
 **6. Salin hasil dan model dari HDFS.**
@@ -128,19 +137,21 @@ bash scripts/04_export_hasil.sh
 
 Data uji: 289.138 perjalanan (pembagian acak 80:20, seed 42). Random Forest: 40 pohon, kedalaman maksimum 12, 64 bin, belum di-tuning.
 
-| Skenario | LR RMSE | LR R² | RF RMSE | RF R² | RF MAE |
-|---|---|---|---|---|---|
-| A: koordinat mentah | 577,5 | 0,222 | 424,7 | 0,579 | 301,3 |
-| B: + jarak | 415,5 | 0,597 | 374,4 | 0,673 | 244,9 |
-| C: + waktu | 410,5 | 0,607 | **326,5** | **0,751** | 211,7 |
+| Skenario | LR RMSE | LR R² | RF RMSE | RF R² | RF MAE | RF RMSLE |
+|---|---|---|---|---|---|---|
+| A: koordinat mentah | 577,5 | 0,222 | 424,7 | 0,579 | 301,3 | 0,5656 |
+| B: + jarak | 415,5 | 0,597 | 374,4 | 0,673 | 244,9 | 0,4218 |
+| C: + waktu | 410,5 | 0,607 | **326,5** | **0,751** | 211,7 | 0,3936 |
+| C: + waktu, target log | – | – | 336,1 | 0,736 | **206,9** | **0,3694** |
 
-RMSE dan MAE dalam detik.
+RMSE dan MAE dalam detik. RMSLE adalah metrik resmi kompetisi Kaggle asal dataset ini. Skenario target log hanya diuji pada Random Forest.
 
 Temuan utama:
 
-- Fitur jarak paling membantu Linear Regression (RMSE turun 28%). Pada Random Forest, jarak dan fitur waktu sama-sama membantu (turun 12% dan 13%).
-- Random Forest skenario C adalah model terbaik: rata-rata meleset sekitar 5 menit dan menjelaskan sekitar 75% variasi durasi.
-- Galat absolut membesar seiring jarak (137 detik pada 0,5–1 km, 427 detik di atas 10 km), tetapi secara proporsional perjalanan di bawah 0,5 km paling sulit diprediksi (galat relatif median 72%).
+- **Jarak memperbaiki perjalanan pendek, waktu memperbaiki perjalanan jauh.** Dari skenario A ke B, MAE Random Forest pada jarak 0,5–1 km turun dari 306,9 ke 134,2 detik, sedangkan di atas 10 km hampir tidak berubah (601,7 ke 599,4). Dari B ke C sebaliknya: MAE di atas 10 km turun dari 599,4 ke 426,6 detik, sedangkan perjalanan pendek hampir tidak berubah.
+- **Random Forest skenario C terbaik menurut RMSE dan R²** (326,5 detik; 0,751): rata-rata meleset sekitar 5 menit dan menjelaskan sekitar 75% variasi durasi.
+- **Model punya batas bawah prediksi.** Random Forest skenario C tidak pernah menebak di bawah 223 detik, padahal durasi asli bisa 60 detik. Akibatnya 75,6% perjalanan di bawah 0,5 km diprediksi terlalu lama (median prediksi 384 detik, median asli 213 detik), dan kelompok ini punya galat relatif terbesar (72,0%). Perjalanan dengan jarak jemput–tujuan di bawah 10 meter hanya menyumbang 18% galat kelompok ini.
+- **Target log mengurangi batas bawah itu.** Dengan target log, prediksi terkecil turun ke 143 detik, perjalanan <0,5 km yang diprediksi terlalu lama turun ke 59,1%, dan galat relatifnya turun dari 72,0% ke 50,6%. MAE dan RMSLE keseluruhan membaik, tetapi RMSE sedikit memburuk (326,5 ke 336,1) dan MAE di atas 10 km naik sedikit (426,6 ke 433,8).
 
 ## Tautan
 
