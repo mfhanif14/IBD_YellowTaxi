@@ -31,7 +31,7 @@ ProyekAkhir_20190140109/
 ├── data/
 │   ├── README.md                    # cara mendapatkan data penuh
 │   └── sample/NYC_sample_10000.csv  # sampel 10.000 baris
-├── model/                           # model Random Forest terbaik (format Spark MLlib)
+├── model/                           # model akhir: Random Forest skenario C, target log (format Spark MLlib)
 ├── results/                         # metrik, galat per jarak, dan prediksi untuk dashboard
 └── docs/                            # diagram arsitektur dan tangkapan layar dashboard
 ```
@@ -42,8 +42,8 @@ Lokasi data di HDFS:
 /proyek_akhir/nyc_taxi/
 ├── raw/NYC.csv                  # data mentah
 ├── clean/                       # hasil preprocessing (Parquet, 1.447.065 baris, 17 kolom)
-├── model/rf_skenario_C/         # model Random Forest skenario C
-└── dashboard/                   # prediksi, metrik_model, galat_jarak (CSV)
+├── model/rf_skenario_C_log/     # model akhir: Random Forest skenario C, target log
+└── dashboard/                   # prediksi model akhir, metrik_model, galat_jarak (CSV)
 ```
 
 ## Sumber data
@@ -145,6 +145,8 @@ Data uji: 289.138 perjalanan (pembagian acak 80:20, seed 42). Random Forest: 40 
 | C: + waktu, target log | – | – | 336,1 | 0,736 | **206,9** | **0,3694** |
 
 RMSE dan MAE dalam detik. RMSLE adalah metrik resmi kompetisi Kaggle asal dataset ini. Skenario target log hanya diuji pada Random Forest.
+
+**Model akhir: Random Forest skenario C dengan target log.** Model ini dipilih karena unggul di MAE dan RMSLE dan paling mengurangi galat pada perjalanan pendek, yang menjadi fokus analisis proyek ini. Konsekuensinya, RMSE dan R²-nya sedikit lebih buruk daripada Random Forest skenario C biasa. Dashboard menampilkan prediksi model akhir ini.
 
 Temuan utama:
 

@@ -2,8 +2,8 @@
 
 Membaca data bersih (Parquet) dari HDFS, melatih dua model pada tiga skenario fitur (A, B, C),
 ditambah Random Forest skenario C dengan target log, mengevaluasi (RMSE, R2, MAE, RMSLE),
-menganalisis kesalahan menurut jarak dan batas bawah prediksi, lalu menyimpan model dan data
-untuk dashboard ke HDFS.
+menganalisis kesalahan menurut jarak dan batas bawah prediksi, lalu menyimpan model akhir
+(Random Forest skenario C dengan target log) dan data untuk dashboard ke HDFS.
 
 Jalankan dari folder utama repo:  spark-submit --driver-memory 6g scripts/03_model_nyc.py
 Prasyarat: HDFS menyala dan hasil preprocess_nyc.py ada di
@@ -22,7 +22,7 @@ from pyspark.sql import SparkSession, functions as F
 HDFS = "hdfs://localhost:9000"
 CLEAN = f"{HDFS}/proyek_akhir/nyc_taxi/clean"
 OUT_DASH = f"{HDFS}/proyek_akhir/nyc_taxi/dashboard"
-OUT_MODEL = f"{HDFS}/proyek_akhir/nyc_taxi/model/rf_skenario_C"
+OUT_MODEL = f"{HDFS}/proyek_akhir/nyc_taxi/model/rf_skenario_C_log"   # model akhir
 FRAKSI = 1.0   # 1.0 = seluruh data bersih
 SEED = 42
 NUM_TREES, MAX_DEPTH, MAX_BINS = 40, 12, 64
@@ -105,9 +105,11 @@ cetak(NAMA["Clog"], "Random Forest", s, time.time() - ts)
 rf_pred["Clog"] = pr
 
 imp = dict(zip(C, rf_model["C"].featureImportances.toArray()))
-print("\nKepentingan fitur Random Forest skenario C (5 teratas):")
-for k, v in sorted(imp.items(), key=lambda kv: -kv[1])[:5]:
-    print("  %-18s %.1f%%" % (k, v * 100))
+imp_log = dict(zip(C, rf_log.featureImportances.toArray()))
+for judul, d in (("skenario C", imp), ("skenario C, target log (model akhir)", imp_log)):
+    print("\nKepentingan fitur Random Forest %s (5 teratas):" % judul)
+    for k, v in sorted(d.items(), key=lambda kv: -kv[1])[:5]:
+        print("  %-18s %.1f%%" % (k, v * 100))
 
 # 4. Analisis kesalahan menurut jarak (Random Forest, semua skenario)
 LAB = ["<0,5 km", "0,5-1 km", "1-2 km", "2-5 km", "5-10 km", ">10 km"]
@@ -154,9 +156,9 @@ for kode in ("C", "Clog"):
           % (NAMA[kode], q["min"], q["p1"], pendek["med_aktual"], pendek["med_pred"],
              pendek["pct_lebih"] * 100))
 
-# 6. Simpan model dan data untuk dashboard ke HDFS
-rf_model["C"].write().overwrite().save(OUT_MODEL)
-dash = (rf_pred["C"].withColumn("aktual", F.col("label")).withColumn("prediksi", F.col("prediction"))
+# 6. Simpan model akhir (Random Forest skenario C, target log) dan data untuk dashboard ke HDFS
+rf_log.write().overwrite().save(OUT_MODEL)
+dash = (rf_pred["Clog"].withColumn("aktual", F.col("label")).withColumn("prediksi", F.col("prediction"))
         .withColumn("galat_abs", F.abs(F.col("prediction") - F.col("label")))
         .withColumn("kelas_jarak", kelas(F.col("jarak_km")))
         .select("id", "pickup_datetime", "jam", "hari", "akhir_pekan", "jarak_km", "kelas_jarak",
@@ -171,11 +173,12 @@ os.makedirs("results", exist_ok=True)
 with open("results/hasil_progress2.json", "w") as f:
     json.dump({"n_train": n_train, "n_test": n_test, "fraksi": FRAKSI, "hasil": hasil,
                "galat_jarak": galat_rows, "batas_bawah": lantai,
-               "importance_C": {k: float(v) for k, v in imp.items()}}, f, indent=1)
+               "importance_C": {k: float(v) for k, v in imp.items()},
+               "importance_C_log": {k: float(v) for k, v in imp_log.items()}}, f, indent=1)
 
 print("\n===== 5. TERSIMPAN =====")
-print("Model Random Forest skenario C :", OUT_MODEL)
-print("Data dashboard (HDFS)          :", OUT_DASH, "-> prediksi, metrik_model, galat_jarak")
+print("Model akhir (RF C, target log) :", OUT_MODEL)
+print("Data dashboard (HDFS)          :", OUT_DASH, "-> prediksi (model akhir), metrik_model, galat_jarak")
 print("Ringkasan lokal                : results/hasil_progress2.json")
 print("Total waktu: %.0f detik" % (time.time() - t0))
 print("Catatan: angka MLlib bisa berbeda dari scikit-learn di Colab karena implementasi dan "
