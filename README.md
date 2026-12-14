@@ -129,7 +129,18 @@ PYSPARK_PYTHON=$HOME/bin/python3-arm spark-submit --driver-memory 6g scripts/03_
 bash scripts/04_export_hasil.sh
 ```
 
-**7. Dashboard.** Buka `results/prediksi.csv` di Tableau Public (Connect → Text file).
+**7. Dashboard.** Buka `results/prediksi.csv` di Tableau Public (Connect → Text file). Grafik perbandingan skenario memakai data `results/galat_jarak.csv` (MAE Random Forest skenario A, B, dan C menurut kelompok jarak), yang ditambahkan sebagai sumber data kedua.
+
+**Isi dashboard.** Dashboard dibuka dengan pertanyaan "Seberapa tepat model menebak durasi Yellow Taxi NYC, dan kapan paling meleset?". Pertanyaan itu dijawab oleh empat grafik dalam satu baris, dan judul tiap grafik berisi kesimpulannya. Semua satuan dalam detik, sama dengan tabel hasil di bawah.
+
+| Grafik | Menjawab | Temuan |
+|---|---|---|
+| Batang: galat rata-rata menurut jarak | Pada jarak berapa model paling meleset? | Makin jauh perjalanan, makin besar galatnya (118,3 detik pada 0,5–1 km sampai 433,8 detik pada >10 km), kecuali di bawah 0,5 km (218,7 detik). |
+| Garis: perbandingan skenario A, B, C | Fitur apa yang memperbaiki prediksi? | Jarak memperbaiki perjalanan pendek (0,5–1 km: 306,9 ke 134,2 detik), waktu memperbaiki perjalanan jauh (>10 km: 599,4 ke 426,6 detik). |
+| Garis: rata-rata menurut jam | Apakah pola harian tertangkap? | Pola tertangkap, tetapi prediksi lebih rendah daripada durasi asli, terutama pukul 08.00–19.00. |
+| Sebar: durasi asli vs prediksi | Seberapa dekat prediksi dengan aktual? | Perjalanan yang sangat lama cenderung diprediksi terlalu cepat (prediksi hampir tidak pernah di atas 4.000 detik, durasi asli sampai 10.000 detik). |
+
+Grafik batang, per jam, dan sebar menampilkan model akhir (Random Forest skenario C, target log). Grafik perbandingan skenario memakai Random Forest skenario A, B, dan C tanpa target log. Di bawah grafik ada kotak kesimpulan berisi empat poin.
 
 **Notebook pembanding (opsional).** Buka `notebooks/eksplorasi_colab_sklearn.ipynb` di Google Colab, pilih Runtime → Run all, lalu unggah `NYC.csv` saat diminta.
 
