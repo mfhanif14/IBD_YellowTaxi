@@ -1,6 +1,4 @@
-# Prediksi Durasi Perjalanan Yellow Taxi NYC Berdasarkan Lokasi dan Waktu
-
-Proyek Akhir Analisis Big Data · Muhammad Farid Hanief Hidayat (20190140109)
+<img width="1656" height="198" alt="image" src="https://github.com/user-attachments/assets/423a8cbe-a4c6-422e-af68-f536b018cd1f" /># Prediksi Durasi Perjalanan Yellow Taxi NYC Berdasarkan Lokasi dan Waktu
 
 ## Deskripsi singkat
 
@@ -61,7 +59,7 @@ Data penuh tidak disertakan di repo karena ukurannya. Cara mengunduhnya ada di [
 
 ## Kebutuhan (dependensi)
 
-Dikembangkan dan diuji di MacBook Air (Apple Silicon, RAM 16 GB):
+Dikembangkan dan diuji di MacBook Air (M5, RAM 16 GB):
 
 - Apache Hadoop 3.x (HDFS mode lokal, alamat `hdfs://localhost:9000`)
 - Apache Spark 3.5.9 (Scala 2.12)
@@ -170,7 +168,6 @@ Temuan utama:
 
 - Dashboard Tableau Public: https://public.tableau.com/app/profile/muhammad.farid.hanief.hidayat/viz/PrediksiDurasiTaksiNYC/Dashboard1
 - Notebook Colab: https://colab.research.google.com/drive/1xXBt6nmHO7CIMRssbQQ0GFbbh8_zBedL?usp=sharing
-- Video presentasi: [ISI tautan YouTube/Drive]
 
 ![Dashboard Tableau Public](docs/dashboard.png)
 
@@ -179,4 +176,3 @@ Temuan utama:
 - Hasil berasal dari satu pembagian acak (seed 42), dan Random Forest belum di-tuning.
 - Notebook Colab memakai sampel 300.000 baris dan pengaturan pohon berbeda (60 pohon, `min_samples_leaf` 5, tanpa batas kedalaman), sehingga angkanya berbeda dari Spark. Di Colab, Random Forest tidak terbantu fitur jarak, sedangkan di Spark terbantu. Dugaan penyebabnya adalah batas kedalaman pohon Spark, tetapi belum diuji.
 - Data hanya mencakup Januari–Juni 2016 dan tidak memuat informasi cuaca atau kondisi lalu lintas.
-- Peringatan `NativeCodeLoader` saat menjalankan Hadoop di macOS tidak memengaruhi hasil.
