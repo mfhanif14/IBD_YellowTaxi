@@ -10,6 +10,8 @@ Cara mendapatkannya:
 2. Klik **Download**, lalu ekstrak sampai mendapat `NYC.csv`.
 3. Simpan ke `data/raw/NYC.csv` di repo ini.
 
+Alternatif tanpa akun Kaggle: unduh dari Google Drive, https://drive.google.com/file/d/1bweZbWSW7Ph5iQ1o9P28SVq5EM_inF6o/view (isinya sama dengan file dari Kaggle). Simpan ke `data/raw/NYC.csv`.
+
 Ukuran file yang benar: **200.589.097 byte**. Cek dengan `wc -c data/raw/NYC.csv`.
 
 ## Sampel (`sample/NYC_sample_10000.csv`)
