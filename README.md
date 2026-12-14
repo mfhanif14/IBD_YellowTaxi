@@ -172,7 +172,7 @@ Temuan utama:
 - Notebook Colab: https://colab.research.google.com/drive/1xXBt6nmHO7CIMRssbQQ0GFbbh8_zBedL?usp=sharing
 - Video presentasi: [ISI tautan YouTube/Drive]
 
-![Draf dashboard](docs/dashboard_draft.png)
+![Dashboard Tableau Public](docs/dashboard.png)
 
 ## Catatan dan keterbatasan
 
