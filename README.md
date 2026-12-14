@@ -1,3 +1,5 @@
+# Prediksi Durasi Perjalanan Yellow Taxi NYC Berdasarkan Lokasi dan Waktu
+
 ## Deskripsi singkat
 
 Proyek ini memprediksi durasi perjalanan Yellow Taxi di New York City dari lokasi dan waktu penjemputan serta lokasi tujuan, memakai **Linear Regression** dan **Random Forest** (Spark MLlib) pada 1,4 juta perjalanan tahun 2016.
